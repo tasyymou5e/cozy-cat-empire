@@ -43,6 +43,13 @@
       "when": 1789915235953,
       "tag": "0005_lock_leaderboard_history_to_authenticated",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796331579466,
+      "tag": "0006_tighten_club_members_and_backgrounds",
+      "breakpoints": true
     }
   ]
 }
