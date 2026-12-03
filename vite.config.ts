@@ -6,6 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 
 // paper.js (vector cat avatars) is browser-only and pulls jsdom into the server
 // bundle, where it cannot build. It is only ever reached from client-side dynamic
@@ -20,6 +21,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [
+      mcpPlugin(),
       {
         name: "stub-paper-on-server",
         enforce: "pre" as const,

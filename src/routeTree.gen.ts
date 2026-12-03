@@ -16,10 +16,12 @@ import { Route as CollectionRouteImport } from './routes/collection'
 import { Route as EmpireRouteImport } from './routes/empire'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as RelationshipsRouteImport } from './routes/relationships'
 import { Route as StatsRouteImport } from './routes/stats'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as CatkingIndexRouteImport } from './routes/catking/index'
 import { Route as CatkingActivityRouteImport } from './routes/catking/activity'
 import { Route as CatkingAiMetricsRouteImport } from './routes/catking/ai-metrics'
@@ -50,6 +52,7 @@ import { Route as CustomizeIndexRouteImport } from './routes/customize/index'
 import { Route as CustomizeCatIdRouteImport } from './routes/customize/$catId'
 import { Route as PhotoboothIndexRouteImport } from './routes/photobooth/index'
 import { Route as PhotoboothCatIdRouteImport } from './routes/photobooth/$catId'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicJobsCleanupErrorLogsRouteImport } from './routes/api/public/jobs/cleanup-error-logs'
 import { Route as ApiPublicJobsGenerateWeeklyChallengesRouteImport } from './routes/api/public/jobs/generate-weekly-challenges'
 import { Route as ApiPublicJobsProcessLeaderboardRewardsRouteImport } from './routes/api/public/jobs/process-leaderboard-rewards'
@@ -91,6 +94,11 @@ const LeaderboardRoute = LeaderboardRouteImport.update({
   path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -111,6 +119,12 @@ const StatsRoute = StatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CatkingIndexRoute = CatkingIndexRouteImport.update({
   id: '/catking/',
   path: '/catking/',
@@ -261,6 +275,11 @@ const PhotoboothCatIdRoute = PhotoboothCatIdRouteImport.update({
   path: '/photobooth/$catId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsCleanupErrorLogsRoute =
   ApiPublicJobsCleanupErrorLogsRouteImport.update({
     id: '/api/public/jobs/cleanup-error-logs',
@@ -300,10 +319,12 @@ export interface FileRoutesByFullPath {
   '/empire': typeof EmpireRoute
   '/gallery': typeof GalleryRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/portal': typeof PortalRoute
   '/relationships': typeof RelationshipsRoute
   '/stats': typeof StatsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/catking/activity': typeof CatkingActivityRoute
   '/catking/ai-metrics': typeof CatkingAiMetricsRoute
   '/catking/announcements': typeof CatkingAnnouncementsRoute
@@ -334,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/catking/': typeof CatkingIndexRoute
   '/customize/': typeof CustomizeIndexRoute
   '/photobooth/': typeof PhotoboothIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/jobs/cleanup-error-logs': typeof ApiPublicJobsCleanupErrorLogsRoute
   '/api/public/jobs/generate-weekly-challenges': typeof ApiPublicJobsGenerateWeeklyChallengesRoute
   '/api/public/jobs/process-leaderboard-rewards': typeof ApiPublicJobsProcessLeaderboardRewardsRoute
@@ -348,10 +370,12 @@ export interface FileRoutesByTo {
   '/empire': typeof EmpireRoute
   '/gallery': typeof GalleryRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/portal': typeof PortalRoute
   '/relationships': typeof RelationshipsRoute
   '/stats': typeof StatsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/catking/activity': typeof CatkingActivityRoute
   '/catking/ai-metrics': typeof CatkingAiMetricsRoute
   '/catking/announcements': typeof CatkingAnnouncementsRoute
@@ -382,6 +406,7 @@ export interface FileRoutesByTo {
   '/catking': typeof CatkingIndexRoute
   '/customize': typeof CustomizeIndexRoute
   '/photobooth': typeof PhotoboothIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/jobs/cleanup-error-logs': typeof ApiPublicJobsCleanupErrorLogsRoute
   '/api/public/jobs/generate-weekly-challenges': typeof ApiPublicJobsGenerateWeeklyChallengesRoute
   '/api/public/jobs/process-leaderboard-rewards': typeof ApiPublicJobsProcessLeaderboardRewardsRoute
@@ -397,10 +422,12 @@ export interface FileRoutesById {
   '/empire': typeof EmpireRoute
   '/gallery': typeof GalleryRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/mcp': typeof McpRoute
   '/messages': typeof MessagesRoute
   '/portal': typeof PortalRoute
   '/relationships': typeof RelationshipsRoute
   '/stats': typeof StatsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/catking/activity': typeof CatkingActivityRoute
   '/catking/ai-metrics': typeof CatkingAiMetricsRoute
   '/catking/announcements': typeof CatkingAnnouncementsRoute
@@ -431,6 +458,7 @@ export interface FileRoutesById {
   '/catking/': typeof CatkingIndexRoute
   '/customize/': typeof CustomizeIndexRoute
   '/photobooth/': typeof PhotoboothIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/jobs/cleanup-error-logs': typeof ApiPublicJobsCleanupErrorLogsRoute
   '/api/public/jobs/generate-weekly-challenges': typeof ApiPublicJobsGenerateWeeklyChallengesRoute
   '/api/public/jobs/process-leaderboard-rewards': typeof ApiPublicJobsProcessLeaderboardRewardsRoute
@@ -447,10 +475,12 @@ export interface FileRouteTypes {
     | '/empire'
     | '/gallery'
     | '/leaderboard'
+    | '/mcp'
     | '/messages'
     | '/portal'
     | '/relationships'
     | '/stats'
+    | '/.well-known/oauth-protected-resource'
     | '/catking/activity'
     | '/catking/ai-metrics'
     | '/catking/announcements'
@@ -481,6 +511,7 @@ export interface FileRouteTypes {
     | '/catking/'
     | '/customize/'
     | '/photobooth/'
+    | '/.lovable/oauth/consent'
     | '/api/public/jobs/cleanup-error-logs'
     | '/api/public/jobs/generate-weekly-challenges'
     | '/api/public/jobs/process-leaderboard-rewards'
@@ -495,10 +526,12 @@ export interface FileRouteTypes {
     | '/empire'
     | '/gallery'
     | '/leaderboard'
+    | '/mcp'
     | '/messages'
     | '/portal'
     | '/relationships'
     | '/stats'
+    | '/.well-known/oauth-protected-resource'
     | '/catking/activity'
     | '/catking/ai-metrics'
     | '/catking/announcements'
@@ -529,6 +562,7 @@ export interface FileRouteTypes {
     | '/catking'
     | '/customize'
     | '/photobooth'
+    | '/.lovable/oauth/consent'
     | '/api/public/jobs/cleanup-error-logs'
     | '/api/public/jobs/generate-weekly-challenges'
     | '/api/public/jobs/process-leaderboard-rewards'
@@ -543,10 +577,12 @@ export interface FileRouteTypes {
     | '/empire'
     | '/gallery'
     | '/leaderboard'
+    | '/mcp'
     | '/messages'
     | '/portal'
     | '/relationships'
     | '/stats'
+    | '/.well-known/oauth-protected-resource'
     | '/catking/activity'
     | '/catking/ai-metrics'
     | '/catking/announcements'
@@ -577,6 +613,7 @@ export interface FileRouteTypes {
     | '/catking/'
     | '/customize/'
     | '/photobooth/'
+    | '/.lovable/oauth/consent'
     | '/api/public/jobs/cleanup-error-logs'
     | '/api/public/jobs/generate-weekly-challenges'
     | '/api/public/jobs/process-leaderboard-rewards'
@@ -592,10 +629,12 @@ export interface RootRouteChildren {
   EmpireRoute: typeof EmpireRoute
   GalleryRoute: typeof GalleryRoute
   LeaderboardRoute: typeof LeaderboardRoute
+  McpRoute: typeof McpRoute
   MessagesRoute: typeof MessagesRoute
   PortalRoute: typeof PortalRoute
   RelationshipsRoute: typeof RelationshipsRoute
   StatsRoute: typeof StatsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   CatkingActivityRoute: typeof CatkingActivityRoute
   CatkingAiMetricsRoute: typeof CatkingAiMetricsRoute
   CatkingAnnouncementsRoute: typeof CatkingAnnouncementsRoute
@@ -626,6 +665,7 @@ export interface RootRouteChildren {
   CatkingIndexRoute: typeof CatkingIndexRoute
   CustomizeIndexRoute: typeof CustomizeIndexRoute
   PhotoboothIndexRoute: typeof PhotoboothIndexRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicJobsCleanupErrorLogsRoute: typeof ApiPublicJobsCleanupErrorLogsRoute
   ApiPublicJobsGenerateWeeklyChallengesRoute: typeof ApiPublicJobsGenerateWeeklyChallengesRoute
   ApiPublicJobsProcessLeaderboardRewardsRoute: typeof ApiPublicJobsProcessLeaderboardRewardsRoute
@@ -684,6 +724,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeaderboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/messages': {
       id: '/messages'
       path: '/messages'
@@ -710,6 +757,13 @@ declare module '@tanstack/react-router' {
       path: '/stats'
       fullPath: '/stats'
       preLoaderRoute: typeof StatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/catking/': {
@@ -922,6 +976,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PhotoboothCatIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/cleanup-error-logs': {
       id: '/api/public/jobs/cleanup-error-logs'
       path: '/api/public/jobs/cleanup-error-logs'
@@ -968,10 +1029,13 @@ const rootRouteChildren: RootRouteChildren = {
   EmpireRoute: EmpireRoute,
   GalleryRoute: GalleryRoute,
   LeaderboardRoute: LeaderboardRoute,
+  McpRoute: McpRoute,
   MessagesRoute: MessagesRoute,
   PortalRoute: PortalRoute,
   RelationshipsRoute: RelationshipsRoute,
   StatsRoute: StatsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   CatkingActivityRoute: CatkingActivityRoute,
   CatkingAiMetricsRoute: CatkingAiMetricsRoute,
   CatkingAnnouncementsRoute: CatkingAnnouncementsRoute,
@@ -1002,6 +1066,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatkingIndexRoute: CatkingIndexRoute,
   CustomizeIndexRoute: CustomizeIndexRoute,
   PhotoboothIndexRoute: PhotoboothIndexRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicJobsCleanupErrorLogsRoute: ApiPublicJobsCleanupErrorLogsRoute,
   ApiPublicJobsGenerateWeeklyChallengesRoute:
     ApiPublicJobsGenerateWeeklyChallengesRoute,

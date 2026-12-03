@@ -1,3 +1,4 @@
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -66,7 +67,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     password: string,
     metadata?: { display_name: string; avatar_emoji: string; username?: string }
   ) => {
-    const redirectUrl = `${window.location.origin}/`;
+    const nextParam = new URLSearchParams(window.location.search).get('next');
+    const next = oauthReturnPath(nextParam);
+    const redirectUrl = new URL(next, window.location.origin).href;
     const { error } = await supabase.auth.signUp({
       email,
       password,

@@ -37,6 +37,7 @@ import {
 } from '@/components/auth';
 
 import { createLogger } from '@/lib/logger';
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 
 const logger = createLogger('Auth');
 
@@ -154,6 +155,8 @@ export default function Auth() {
 
   useEffect(() => {
     if (user && !loading && !isRecoveryFlow && mode !== 'update-password') {
+      const next = oauthReturnPath(new URLSearchParams(window.location.search).get('next'));
+      if (next !== '/') { window.location.replace(next); return; }
       navigate('/');
     }
   }, [user, loading, navigate, mode, isRecoveryFlow]);
