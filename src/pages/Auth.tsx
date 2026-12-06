@@ -100,9 +100,14 @@ export default function Auth() {
 
       try {
         if (accessToken && refreshToken) {
-          const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+          const { error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
           if (error) throw error;
-          const { data: { session } } = await supabase.auth.getSession();
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
           if (!session) throw new Error('Failed to establish session');
           setMode('update-password');
           window.history.replaceState(null, '', window.location.pathname);
@@ -112,7 +117,9 @@ export default function Auth() {
         if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) throw error;
-          const { data: { session } } = await supabase.auth.getSession();
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
           if (!session) throw new Error('Failed to establish session');
           setMode('update-password');
           window.history.replaceState(null, '', window.location.pathname);
@@ -120,9 +127,14 @@ export default function Auth() {
         }
 
         if (tokenHash) {
-          const { error } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
+          const { error } = await supabase.auth.verifyOtp({
+            type: 'recovery',
+            token_hash: tokenHash,
+          });
           if (error) throw error;
-          const { data: { session } } = await supabase.auth.getSession();
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
           if (!session) throw new Error('Failed to establish session');
           setMode('update-password');
           window.history.replaceState(null, '', window.location.pathname);
@@ -130,7 +142,7 @@ export default function Auth() {
         }
 
         throw new Error('Invalid or expired password reset link');
-      } catch (err: any) {
+      } catch (err: unknown) {
         logger.error('Recovery error:', err);
         setError('Password reset link is invalid or expired. Please request a new one.');
         setIsRecoveryFlow(false);
@@ -141,7 +153,9 @@ export default function Auth() {
 
     handleRecovery();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
         setMode('update-password');
         setIsRecoveryFlow(true);
@@ -156,7 +170,10 @@ export default function Auth() {
   useEffect(() => {
     if (user && !loading && !isRecoveryFlow && mode !== 'update-password') {
       const next = oauthReturnPath(new URLSearchParams(window.location.search).get('next'));
-      if (next !== '/') { window.location.replace(next); return; }
+      if (next !== '/') {
+        window.location.replace(next);
+        return;
+      }
       navigate('/');
     }
   }, [user, loading, navigate, mode, isRecoveryFlow]);
@@ -191,145 +208,326 @@ export default function Auth() {
 
   const validateDisplayName = async (name: string) => {
     const sanitized = name.trim();
-    if (sanitized.length < 3) { setNameError('Display name must be at least 3 characters'); setNameAvailable(null); setNameSuggestions([]); return; }
+    if (sanitized.length < 3) {
+      setNameError('Display name must be at least 3 characters');
+      setNameAvailable(null);
+      setNameSuggestions([]);
+      return;
+    }
     const formatResult = signupSchema.shape.displayName.safeParse(sanitized);
-    if (!formatResult.success) { setNameError(formatResult.error.errors[0].message); setNameAvailable(null); setNameSuggestions([]); return; }
-    setIsCheckingName(true); setNameError(''); setNameSuggestions([]);
+    if (!formatResult.success) {
+      setNameError(formatResult.error.issues[0].message);
+      setNameAvailable(null);
+      setNameSuggestions([]);
+      return;
+    }
+    setIsCheckingName(true);
+    setNameError('');
+    setNameSuggestions([]);
     try {
-      const { data, error } = await supabase.functions.invoke('validate-display-name', { body: { displayName: sanitized, action: 'validate' } });
+      const { data, error } = await supabase.functions.invoke('validate-display-name', {
+        body: { displayName: sanitized, action: 'validate' },
+      });
       if (error) throw error;
-      if (data.profanityViolation) { setNameError('Display name contains inappropriate content'); setNameAvailable(false); }
-      else if (!data.available) { setNameError('This name is already taken'); setNameAvailable(false); setNameSuggestions(data.suggestions || []); }
-      else if (!data.valid) { setNameError(data.error || 'Invalid display name'); setNameAvailable(null); }
-      else { setNameAvailable(true); }
+      if (data.profanityViolation) {
+        setNameError('Display name contains inappropriate content');
+        setNameAvailable(false);
+      } else if (!data.available) {
+        setNameError('This name is already taken');
+        setNameAvailable(false);
+        setNameSuggestions(data.suggestions || []);
+      } else if (!data.valid) {
+        setNameError(data.error || 'Invalid display name');
+        setNameAvailable(null);
+      } else {
+        setNameAvailable(true);
+      }
     } catch {
-      const { data } = await supabase.from('profiles').select('display_name').ilike('display_name', sanitized).limit(1);
+      const { data } = await supabase
+        .from('profiles')
+        .select('display_name')
+        .ilike('display_name', sanitized)
+        .limit(1);
       const isAvailable = !data || data.length === 0;
       setNameAvailable(isAvailable);
-      if (!isAvailable) { setNameError('This name is already taken'); setNameSuggestions(generateNameSuggestions(sanitized)); }
-    } finally { setIsCheckingName(false); }
+      if (!isAvailable) {
+        setNameError('This name is already taken');
+        setNameSuggestions(generateNameSuggestions(sanitized));
+      }
+    } finally {
+      setIsCheckingName(false);
+    }
   };
 
   const validateUsername = async (name: string) => {
     const sanitized = name.trim().toLowerCase();
-    if (sanitized.length < 3) { setUsernameError('Username must be at least 3 characters'); setUsernameAvailable(null); setUsernameSuggestions([]); return; }
+    if (sanitized.length < 3) {
+      setUsernameError('Username must be at least 3 characters');
+      setUsernameAvailable(null);
+      setUsernameSuggestions([]);
+      return;
+    }
     const formatResult = signupSchema.shape.username.safeParse(sanitized);
-    if (!formatResult.success) { setUsernameError(formatResult.error.errors[0].message); setUsernameAvailable(null); setUsernameSuggestions([]); return; }
-    setIsCheckingUsername(true); setUsernameError(''); setUsernameSuggestions([]);
+    if (!formatResult.success) {
+      setUsernameError(formatResult.error.issues[0].message);
+      setUsernameAvailable(null);
+      setUsernameSuggestions([]);
+      return;
+    }
+    setIsCheckingUsername(true);
+    setUsernameError('');
+    setUsernameSuggestions([]);
     try {
-      const { data, error } = await supabase.functions.invoke('validate-display-name', { body: { username: sanitized, action: 'validate_username' } });
+      const { data, error } = await supabase.functions.invoke('validate-display-name', {
+        body: { username: sanitized, action: 'validate_username' },
+      });
       if (error) throw error;
-      if (data.profanityViolation) { setUsernameError('Username contains inappropriate content'); setUsernameAvailable(false); }
-      else if (!data.available) { setUsernameError('This username is already taken'); setUsernameAvailable(false); setUsernameSuggestions(data.suggestions || []); }
-      else if (!data.valid) { setUsernameError(data.error || 'Invalid username'); setUsernameAvailable(null); }
-      else { setUsernameAvailable(true); }
+      if (data.profanityViolation) {
+        setUsernameError('Username contains inappropriate content');
+        setUsernameAvailable(false);
+      } else if (!data.available) {
+        setUsernameError('This username is already taken');
+        setUsernameAvailable(false);
+        setUsernameSuggestions(data.suggestions || []);
+      } else if (!data.valid) {
+        setUsernameError(data.error || 'Invalid username');
+        setUsernameAvailable(null);
+      } else {
+        setUsernameAvailable(true);
+      }
     } catch {
-      const { data } = await supabase.from('profiles').select('username').ilike('username', sanitized).limit(1);
+      const { data } = await supabase
+        .from('profiles')
+        .select('username')
+        .ilike('username', sanitized)
+        .limit(1);
       const isAvailable = !data || data.length === 0;
       setUsernameAvailable(isAvailable);
-      if (!isAvailable) { setUsernameError('This username is already taken'); setUsernameSuggestions(generateUsernameSuggestions(sanitized)); }
-    } finally { setIsCheckingUsername(false); }
+      if (!isAvailable) {
+        setUsernameError('This username is already taken');
+        setUsernameSuggestions(generateUsernameSuggestions(sanitized));
+      }
+    } finally {
+      setIsCheckingUsername(false);
+    }
   };
 
-  const handleNameBlur = () => { if (mode !== 'signup' || !displayName.trim()) return; validateDisplayName(displayName); };
-  const handleUsernameBlur = () => { if (mode !== 'signup' || !username.trim()) return; validateUsername(username); };
+  const handleNameBlur = () => {
+    if (mode !== 'signup' || !displayName.trim()) return;
+    validateDisplayName(displayName);
+  };
+  const handleUsernameBlur = () => {
+    if (mode !== 'signup' || !username.trim()) return;
+    validateUsername(username);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(''); setSuccess('');
+    setError('');
+    setSuccess('');
 
     if (mode === 'update-password') {
       const result = passwordUpdateSchema.safeParse({ password, confirmPassword });
-      if (!result.success) { setError(result.error.errors[0].message); return; }
+      if (!result.success) {
+        setError(result.error.issues[0].message);
+        return;
+      }
       setIsSubmitting(true);
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) { setError('Session expired. Please request a new password reset link.'); setIsRecoveryFlow(false); setMode('forgot-password'); return; }
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!session) {
+          setError('Session expired. Please request a new password reset link.');
+          setIsRecoveryFlow(false);
+          setMode('forgot-password');
+          return;
+        }
         const { error } = await supabase.auth.updateUser({ password });
         if (error) {
-          if (error.message.includes('session')) { setError('Session expired. Please request a new password reset link.'); setIsRecoveryFlow(false); setMode('forgot-password'); }
-          else setError(error.message);
-        } else { setSuccess('Password updated successfully! You can now log in.'); setPassword(''); setConfirmPassword(''); setIsRecoveryFlow(false); setMode('login'); }
-      } finally { setIsSubmitting(false); }
+          if (error.message.includes('session')) {
+            setError('Session expired. Please request a new password reset link.');
+            setIsRecoveryFlow(false);
+            setMode('forgot-password');
+          } else setError(error.message);
+        } else {
+          setSuccess('Password updated successfully! You can now log in.');
+          setPassword('');
+          setConfirmPassword('');
+          setIsRecoveryFlow(false);
+          setMode('login');
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
     if (mode === 'forgot-password') {
       const result = emailSchema.safeParse({ email });
-      if (!result.success) { setError(result.error.errors[0].message); return; }
+      if (!result.success) {
+        setError(result.error.issues[0].message);
+        return;
+      }
       setIsSubmitting(true);
       try {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth` });
-        if (error) setError(error.message); else setSuccess('Password reset email sent! Check your inbox.');
-      } finally { setIsSubmitting(false); }
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth`,
+        });
+        if (error) setError(error.message);
+        else setSuccess('Password reset email sent! Check your inbox.');
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
     if (mode === 'login') {
       const result = authSchema.safeParse({ email, password });
-      if (!result.success) { setError(result.error.errors[0].message); return; }
+      if (!result.success) {
+        setError(result.error.issues[0].message);
+        return;
+      }
       setIsSubmitting(true);
       try {
         const { error } = await signIn(email, password);
-        if (error) setError(error.message.includes('Invalid login credentials') ? 'Invalid email or password. Please try again.' : error.message);
-      } finally { setIsSubmitting(false); }
+        if (error)
+          setError(
+            error.message.includes('Invalid login credentials')
+              ? 'Invalid email or password. Please try again.'
+              : error.message
+          );
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
     // Signup
-    const result = signupSchema.safeParse({ email, password, displayName, username: username.toLowerCase() });
-    if (!result.success) { setError(result.error.errors[0].message); return; }
-    if (nameAvailable === false || usernameAvailable === false) { setError('Please fix the validation errors before continuing.'); return; }
+    const result = signupSchema.safeParse({
+      email,
+      password,
+      displayName,
+      username: username.toLowerCase(),
+    });
+    if (!result.success) {
+      setError(result.error.issues[0].message);
+      return;
+    }
+    if (nameAvailable === false || usernameAvailable === false) {
+      setError('Please fix the validation errors before continuing.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const { data: nameCheck } = await supabase.functions.invoke('validate-display-name', { body: { displayName: displayName.trim(), action: 'validate' } });
-      if (nameCheck?.profanityViolation) { setNameError('Display name contains inappropriate content'); setNameAvailable(false); setIsSubmitting(false); return; }
-      if (!nameCheck?.available) { setNameError('This name is already taken'); setNameSuggestions(nameCheck?.suggestions || generateNameSuggestions(displayName)); setNameAvailable(false); setIsSubmitting(false); return; }
+      const { data: nameCheck } = await supabase.functions.invoke('validate-display-name', {
+        body: { displayName: displayName.trim(), action: 'validate' },
+      });
+      if (nameCheck?.profanityViolation) {
+        setNameError('Display name contains inappropriate content');
+        setNameAvailable(false);
+        setIsSubmitting(false);
+        return;
+      }
+      if (!nameCheck?.available) {
+        setNameError('This name is already taken');
+        setNameSuggestions(nameCheck?.suggestions || generateNameSuggestions(displayName));
+        setNameAvailable(false);
+        setIsSubmitting(false);
+        return;
+      }
 
-      const { data: usernameCheck } = await supabase.functions.invoke('validate-display-name', { body: { username: username.trim().toLowerCase(), action: 'validate_username' } });
-      if (usernameCheck?.profanityViolation) { setUsernameError('Username contains inappropriate content'); setUsernameAvailable(false); setIsSubmitting(false); return; }
-      if (!usernameCheck?.available) { setUsernameError('This username is already taken'); setUsernameSuggestions(usernameCheck?.suggestions || generateUsernameSuggestions(username)); setUsernameAvailable(false); setIsSubmitting(false); return; }
+      const { data: usernameCheck } = await supabase.functions.invoke('validate-display-name', {
+        body: { username: username.trim().toLowerCase(), action: 'validate_username' },
+      });
+      if (usernameCheck?.profanityViolation) {
+        setUsernameError('Username contains inappropriate content');
+        setUsernameAvailable(false);
+        setIsSubmitting(false);
+        return;
+      }
+      if (!usernameCheck?.available) {
+        setUsernameError('This username is already taken');
+        setUsernameSuggestions(usernameCheck?.suggestions || generateUsernameSuggestions(username));
+        setUsernameAvailable(false);
+        setIsSubmitting(false);
+        return;
+      }
 
-      const { error } = await signUp(email, password, { display_name: displayName.trim(), avatar_emoji: avatarEmoji, username: username.trim().toLowerCase() });
+      const { error } = await signUp(email, password, {
+        display_name: displayName.trim(),
+        avatar_emoji: avatarEmoji,
+        username: username.trim().toLowerCase(),
+      });
       if (error) {
-        setError(error.message.includes('already registered') ? 'This email is already registered. Please log in instead.' : error.message);
+        setError(
+          error.message.includes('already registered')
+            ? 'This email is already registered. Please log in instead.'
+            : error.message
+        );
       } else {
         setSuccess('Account created! You can now log in.');
-        setMode('login'); setDisplayName(''); setUsername(''); setAvatarEmoji('😺'); setNameAvailable(null); setUsernameAvailable(null);
+        setMode('login');
+        setDisplayName('');
+        setUsername('');
+        setAvatarEmoji('😺');
+        setNameAvailable(null);
+        setUsernameAvailable(null);
       }
-    } finally { setIsSubmitting(false); }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const switchMode = (newMode: AuthMode) => {
-    setMode(newMode); setError(''); setSuccess(''); setConfirmPassword('');
-    setNameError(''); setNameSuggestions([]); setNameAvailable(null);
-    setUsernameError(''); setUsernameSuggestions([]); setUsernameAvailable(null);
+    setMode(newMode);
+    setError('');
+    setSuccess('');
+    setConfirmPassword('');
+    setNameError('');
+    setNameSuggestions([]);
+    setNameAvailable(null);
+    setUsernameError('');
+    setUsernameSuggestions([]);
+    setUsernameAvailable(null);
   };
 
   if (loading || isProcessingRecovery) {
     return (
       <AnimatedBackground variant="auth" className="flex items-center justify-center">
-        <LoadingCat size="lg" text={isProcessingRecovery ? 'Verifying reset link...' : 'Preparing your cozy kingdom...'} />
+        <LoadingCat
+          size="lg"
+          text={isProcessingRecovery ? 'Verifying reset link...' : 'Preparing your cozy kingdom...'}
+        />
       </AnimatedBackground>
     );
   }
 
   const getTitle = () => {
     switch (mode) {
-      case 'login': return 'Welcome back to your cozy cat kingdom!';
-      case 'signup': return 'Create your cat empire profile!';
-      case 'forgot-password': return "Don't worry, we'll help you get back in";
-      case 'update-password': return 'Almost there! Set your new password';
+      case 'login':
+        return 'Welcome back to your cozy cat kingdom!';
+      case 'signup':
+        return 'Create your cat empire profile!';
+      case 'forgot-password':
+        return "Don't worry, we'll help you get back in";
+      case 'update-password':
+        return 'Almost there! Set your new password';
     }
   };
 
   const handleRegenerate = async () => {
     setIsRegenerating(true);
-    try { await regenerate(); } finally { setIsRegenerating(false); }
+    try {
+      await regenerate();
+    } finally {
+      setIsRegenerating(false);
+    }
   };
 
-  const hasSignupErrors = nameError || usernameError || nameAvailable === false || usernameAvailable === false;
+  const hasSignupErrors =
+    nameError || usernameError || nameAvailable === false || usernameAvailable === false;
 
   const getSubmitLabel = () => {
     if (isSubmitting) return 'Please wait...';
@@ -354,7 +552,7 @@ export default function Auth() {
           className="fixed top-4 right-4 z-50 bg-card/50 backdrop-blur-sm hover:bg-card/70 shadow-md"
           title={`Regenerate ${currentSeason} background (Admin only)`}
         >
-          <RefreshCw className={cn("h-5 w-5", isRegenerating && "animate-spin")} />
+          <RefreshCw className={cn('h-5 w-5', isRegenerating && 'animate-spin')} />
         </Button>
       )}
 
@@ -365,11 +563,19 @@ export default function Auth() {
           style={{ backgroundImage: `url(${backgroundUrl})`, opacity: bgLoading ? 0 : 1 }}
         />
       )}
-      <div className={`fixed inset-0 transition-opacity duration-700 ${backgroundUrl ? 'opacity-0' : 'opacity-100'}`}>
-        <AnimatedBackground variant="auth" className="h-full"><div /></AnimatedBackground>
+      <div
+        className={`fixed inset-0 transition-opacity duration-700 ${backgroundUrl ? 'opacity-0' : 'opacity-100'}`}
+      >
+        <AnimatedBackground variant="auth" className="h-full">
+          <div />
+        </AnimatedBackground>
       </div>
       <div className="fixed inset-0 bg-background/25 backdrop-blur-[1px]" />
-      <SeasonalParticles season={currentSeason || getCurrentRealSeason()} density="medium" className="opacity-70" />
+      <SeasonalParticles
+        season={currentSeason || getCurrentRealSeason()}
+        density="medium"
+        className="opacity-70"
+      />
       <AnimatedFarmCats count={4} className="opacity-80" interactive soundEnabled />
       <FloatingDecorations variant="kawaii-cats" density="high" parallax className="opacity-60" />
 
@@ -381,9 +587,18 @@ export default function Auth() {
               <div className="relative overflow-hidden">
                 {/* Bokeh bubbles */}
                 <div className="absolute inset-0 pointer-events-none z-[1]">
-                  <div className="bokeh-bubble w-32 h-32 top-[8%] left-[5%] opacity-40" style={{ animationDelay: '0s' }} />
-                  <div className="bokeh-bubble w-48 h-48 top-[15%] right-[8%] opacity-40" style={{ animationDelay: '1s' }} />
-                  <div className="bokeh-bubble w-24 h-24 bottom-[25%] left-[12%] opacity-40" style={{ animationDelay: '2s' }} />
+                  <div
+                    className="bokeh-bubble w-32 h-32 top-[8%] left-[5%] opacity-40"
+                    style={{ animationDelay: '0s' }}
+                  />
+                  <div
+                    className="bokeh-bubble w-48 h-48 top-[15%] right-[8%] opacity-40"
+                    style={{ animationDelay: '1s' }}
+                  />
+                  <div
+                    className="bokeh-bubble w-24 h-24 bottom-[25%] left-[12%] opacity-40"
+                    style={{ animationDelay: '2s' }}
+                  />
                 </div>
 
                 <div className="relative z-10">
@@ -392,12 +607,21 @@ export default function Auth() {
 
                 {/* Social Proof */}
                 <div className="relative z-10 text-center space-y-3 mt-6">
-                  <p className="page-heading text-sm italic text-foreground/70 animate-fade-in" style={{ animationDelay: '600ms', animationFillMode: 'both' }}>
+                  <p
+                    className="page-heading text-sm italic text-foreground/70 animate-fade-in"
+                    style={{ animationDelay: '600ms', animationFillMode: 'both' }}
+                  >
                     🐾 Join thousands of cat lovers worldwide! 🐾
                   </p>
                   <div className="flex justify-center gap-2 text-xl">
                     {['🐱', '😺', '🐈‍⬛', '😻', '😸'].map((emoji, i) => (
-                      <span key={emoji} className="animate-float" style={{ animationDelay: `${i * 0.2}s` }}>{emoji}</span>
+                      <span
+                        key={emoji}
+                        className="animate-float"
+                        style={{ animationDelay: `${i * 0.2}s` }}
+                      >
+                        {emoji}
+                      </span>
                     ))}
                   </div>
                   <p className="text-muted-foreground text-xs">Made with 💜 for cat lovers</p>
@@ -406,7 +630,10 @@ export default function Auth() {
                 {/* Let's Have Fun CTA */}
                 <div className="relative z-10 mt-8 flex justify-center">
                   <Button
-                    onClick={() => { setShowForm(true); setMode('login'); }}
+                    onClick={() => {
+                      setShowForm(true);
+                      setMode('login');
+                    }}
                     className="h-14 px-10 text-lg font-bold bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-all duration-300 hover:scale-[1.04] active:scale-[0.98] shadow-lg shadow-primary/25 relative overflow-hidden group rounded-full"
                   >
                     <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
@@ -424,10 +651,22 @@ export default function Auth() {
           {/* Left: Hero panel */}
           <div className="auth-hero-panel flex flex-col items-center justify-center p-6 lg:p-10 relative overflow-hidden rounded-t-2xl lg:rounded-l-2xl lg:rounded-tr-none bg-card/30 backdrop-blur-sm">
             <div className="absolute inset-0 pointer-events-none z-[1]">
-              <div className="bokeh-bubble w-32 h-32 top-[8%] left-[5%] opacity-40" style={{ animationDelay: '0s' }} />
-              <div className="bokeh-bubble w-48 h-48 top-[15%] right-[8%] opacity-40" style={{ animationDelay: '1s' }} />
-              <div className="bokeh-bubble w-24 h-24 bottom-[25%] left-[12%] opacity-40" style={{ animationDelay: '2s' }} />
-              <div className="bokeh-bubble w-40 h-40 bottom-[18%] right-[15%] opacity-40" style={{ animationDelay: '0.5s' }} />
+              <div
+                className="bokeh-bubble w-32 h-32 top-[8%] left-[5%] opacity-40"
+                style={{ animationDelay: '0s' }}
+              />
+              <div
+                className="bokeh-bubble w-48 h-48 top-[15%] right-[8%] opacity-40"
+                style={{ animationDelay: '1s' }}
+              />
+              <div
+                className="bokeh-bubble w-24 h-24 bottom-[25%] left-[12%] opacity-40"
+                style={{ animationDelay: '2s' }}
+              />
+              <div
+                className="bokeh-bubble w-40 h-40 bottom-[18%] right-[15%] opacity-40"
+                style={{ animationDelay: '0.5s' }}
+              />
             </div>
             <div className="relative z-10">
               <AuthHero mode={mode} />
@@ -435,12 +674,21 @@ export default function Auth() {
 
             {/* Social Proof */}
             <div className="relative z-10 text-center space-y-3 mt-6">
-              <p className="page-heading text-sm italic text-foreground/70 animate-fade-in" style={{ animationDelay: '600ms', animationFillMode: 'both' }}>
+              <p
+                className="page-heading text-sm italic text-foreground/70 animate-fade-in"
+                style={{ animationDelay: '600ms', animationFillMode: 'both' }}
+              >
                 🐾 Join thousands of cat lovers worldwide! 🐾
               </p>
               <div className="flex justify-center gap-2 text-xl">
                 {['🐱', '😺', '🐈‍⬛', '😻', '😸'].map((emoji, i) => (
-                  <span key={emoji} className="animate-float" style={{ animationDelay: `${i * 0.2}s` }}>{emoji}</span>
+                  <span
+                    key={emoji}
+                    className="animate-float"
+                    style={{ animationDelay: `${i * 0.2}s` }}
+                  >
+                    {emoji}
+                  </span>
                 ))}
               </div>
               <p className="text-muted-foreground text-xs">Made with 💜 for cat lovers</p>
@@ -451,7 +699,9 @@ export default function Auth() {
           <div className="auth-form-panel flex flex-col justify-center">
             <GlassCard className="border-primary/20 shadow-[0_0_30px_-5px_hsl(var(--primary)/0.2)] !backdrop-blur-lg !bg-card/70 rounded-b-2xl lg:rounded-r-2xl lg:rounded-bl-none rounded-t-none lg:rounded-tl-none">
               <GlassCardHeader className="text-center pb-4">
-                <GlassCardDescription className="text-base font-serif">{getTitle()}</GlassCardDescription>
+                <GlassCardDescription className="text-base font-serif">
+                  {getTitle()}
+                </GlassCardDescription>
               </GlassCardHeader>
               <GlassCardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -466,18 +716,46 @@ export default function Auth() {
                       nameAvailable={nameAvailable}
                       nameSuggestions={nameSuggestions}
                       onAvatarChange={setAvatarEmoji}
-                      onDisplayNameChange={(v) => { setDisplayName(v); setNameError(''); setNameSuggestions([]); setNameAvailable(null); }}
-                      onUsernameChange={(v) => { setUsername(v); setUsernameError(''); setUsernameSuggestions([]); setUsernameAvailable(null); }}
+                      onDisplayNameChange={(v) => {
+                        setDisplayName(v);
+                        setNameError('');
+                        setNameSuggestions([]);
+                        setNameAvailable(null);
+                      }}
+                      onUsernameChange={(v) => {
+                        setUsername(v);
+                        setUsernameError('');
+                        setUsernameSuggestions([]);
+                        setUsernameAvailable(null);
+                      }}
                       onNameBlur={handleNameBlur}
                       onUsernameBlur={handleUsernameBlur}
-                      onRegenerateNameSuggestions={() => displayName.trim() && setNameSuggestions(generateNameSuggestions(displayName))}
-                      onSelectNameSuggestion={(s) => { setDisplayName(s); setNameError(''); setNameSuggestions([]); setNameAvailable(null); validateDisplayName(s); }}
+                      onRegenerateNameSuggestions={() =>
+                        displayName.trim() &&
+                        setNameSuggestions(generateNameSuggestions(displayName))
+                      }
+                      onSelectNameSuggestion={(s) => {
+                        setDisplayName(s);
+                        setNameError('');
+                        setNameSuggestions([]);
+                        setNameAvailable(null);
+                        validateDisplayName(s);
+                      }}
                       isCheckingUsername={isCheckingUsername}
                       usernameError={usernameError}
                       usernameAvailable={usernameAvailable}
                       usernameSuggestions={usernameSuggestions}
-                      onRegenerateUsernameSuggestions={() => username.trim() && setUsernameSuggestions(generateUsernameSuggestions(username))}
-                      onSelectUsernameSuggestion={(s) => { setUsername(s); setUsernameError(''); setUsernameSuggestions([]); setUsernameAvailable(null); validateUsername(s); }}
+                      onRegenerateUsernameSuggestions={() =>
+                        username.trim() &&
+                        setUsernameSuggestions(generateUsernameSuggestions(username))
+                      }
+                      onSelectUsernameSuggestion={(s) => {
+                        setUsername(s);
+                        setUsernameError('');
+                        setUsernameSuggestions([]);
+                        setUsernameAvailable(null);
+                        validateUsername(s);
+                      }}
                     />
                   )}
 
@@ -492,7 +770,11 @@ export default function Auth() {
                   )}
 
                   {mode === 'forgot-password' && (
-                    <ForgotPasswordForm email={email} isSubmitting={isSubmitting} onEmailChange={setEmail} />
+                    <ForgotPasswordForm
+                      email={email}
+                      isSubmitting={isSubmitting}
+                      onEmailChange={setEmail}
+                    />
                   )}
 
                   {mode === 'update-password' && (
